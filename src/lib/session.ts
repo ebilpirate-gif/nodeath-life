@@ -48,7 +48,7 @@ export async function loadExercise(
     machine: m,
     introWeek: day.weekKind !== 'normal',
   })
-  const baseKg = suggestion.kind !== 'none' ? suggestion.loadKg : last.length ? Math.max(...last.map((s) => s.loadKg)) : null
+  const baseKg = suggestion.kind !== 'none' ? suggestion.loadKg : last.length ? Math.max(...last.map((s) => s.loadKg)) : machine.bodyweight ? 0 : null
   const step = smallestJumpKg(baseKg ?? 0, m) ?? toKg(machine.unit === 'kg' ? 2.5 : 5, machine.unit)
   return {
     slot,
@@ -71,5 +71,12 @@ export async function loadExercise(
   }
 }
 
-export const show = (kg: number | null, machine: GymMachine) => (kg === null ? '—' : formatLoad(kg, machine.unit).main)
+export const show = (kg: number | null, machine: GymMachine): string => {
+  if (kg === null) return 'Set weight'
+  if (machine.bodyweight) {
+    if (Math.abs(kg) < 1e-6) return 'Bodyweight'
+    return `BW ${kg > 0 ? '+' : '−'} ${formatLoad(Math.abs(kg), machine.unit).main}`
+  }
+  return formatLoad(kg, machine.unit).main
+}
 export const inUnit = (kg: number, machine: GymMachine) => fromKg(kg, machine.unit)

@@ -27,6 +27,7 @@ export function exerciseFor(slot: Slot, swaps: Record<string, string>): string {
 }
 
 const DEFAULT_DUMBBELL_STEP = 2
+const BODYWEIGHT = /pull-?up|chin-?up|push-?up|\bdips?\b|glute-ham|nordic|hanging .*raise|inverted row|pistol/i
 
 /** Finds this gym's machine for an exercise, or quietly creates a plain one so logging is never blocked. */
 export async function machineFor(gym: Gym, exercise: string): Promise<GymMachine> {
@@ -34,6 +35,7 @@ export async function machineFor(gym: Gym, exercise: string): Promise<GymMachine
   const found = all.find((m) => m.gymId === gym.id && m.exercise === exercise)
   if (found) return found
   const isDumbbell = /\bDB\b|dumbbell/i.test(exercise)
+  const isBodyweight = BODYWEIGHT.test(exercise)
   const m: GymMachine = {
     id: newId(),
     gymId: gym.id,
@@ -42,6 +44,7 @@ export async function machineFor(gym: Gym, exercise: string): Promise<GymMachine
     unit: gym.unit,
     loading: 'none',
     startKg: null,
+    ...(isBodyweight ? { bodyweight: true } : {}),
     ...(isDumbbell && gym.template === 'hotel' ? { maxWeight: 26, dumbbellStep: DEFAULT_DUMBBELL_STEP } : {}),
   }
   await put('machines', m)

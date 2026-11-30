@@ -27,6 +27,7 @@ export interface GymMachine {
   stackStep?: number
   maxWeight?: number
   dumbbellStep?: number
+  bodyweight?: boolean // load = weight added (negative = assisted)
 }
 export interface Session { id: string; enrolmentId: string; dayIndex: number; gymId: string; startedAt: string; finishedAt: string | null }
 export interface SetLog {

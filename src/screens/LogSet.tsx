@@ -79,7 +79,7 @@ export default function LogSet() {
       </header>
       <main style={{ gap: '0.75rem' }}>
         <Stepper label={plateLoaded ? 'weight each side' : 'weight'} value={value} onChange={setValue} step={stepInUnit}
-          format={(v) => `${v} ${m.unit}`} />
+          format={(v) => (m.bodyweight ? (v === 0 ? 'Bodyweight' : `BW + ${v} ${m.unit}`) : `${v} ${m.unit}`)} />
         {plateLoaded && (
           <span className="quiet" style={{ textAlign: 'center' }}>
             each side · {+fromKg(totalKg, m.unit).toFixed(1)} {m.unit} total{m.startKg === null ? ' (sled unknown)' : ''}

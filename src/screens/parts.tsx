@@ -28,7 +28,7 @@ export function RestBar({ since, seconds }: { since: string | null; seconds: num
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
   }, [])
-  const elapsed = since ? Math.floor((now - Date.parse(since)) / 1000) : null
+  const elapsed = since ? Math.max(0, Math.floor((now - Date.parse(since)) / 1000)) : null
   useEffect(() => {
     if (elapsed === seconds && 'vibrate' in navigator) navigator.vibrate([200, 100, 200])
   }, [elapsed, seconds])
