@@ -1,0 +1,108 @@
+/* nodeath.life design tokens — taken from the agreed canvas.
+   Rules: two text sizes per screen, bold only for the header and the next action,
+   one accent that marks "now", contrast at least 4.5:1. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;800&display=swap');
+
+:root {
+  --ground: #0b0b0c;
+  --surface: #18181b;
+  --surface-low: #111113;
+  --control: #27272a;
+  --line: #3f3f46;
+  --text: #ffffff;
+  --quiet: #c4c4cc;
+  --accent: #2dd4bf;
+  --on-accent: #0b0b0c;
+  --danger: #f87171;
+
+  /* Type scale (rem, so it follows the phone's text-size setting) */
+  --size-number: 2.5rem; /* 40px: the value being logged */
+  --size-title: 2rem; /* 32px: screen titles, current set */
+  --size-normal: 1.375rem; /* 22px: everything else on the phone */
+
+  --weight-regular: 400;
+  --weight-quiet: 500;
+  --weight-bold: 800;
+
+  --radius-control: 14px;
+  --radius-card: 18px;
+  --tap: 3.5rem; /* 56px minimum touch target */
+  --tap-main: 4.25rem; /* 68px main button */
+
+  color-scheme: dark;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--ground);
+  color: var(--text);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+
+.screen {
+  min-height: 100dvh;
+  max-width: 30rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--size-normal);
+  font-weight: var(--weight-regular);
+}
+.screen > header { padding: 2rem 1.5rem 1.5rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.screen h1 { margin: 0; font-size: var(--size-title); font-weight: var(--weight-bold); line-height: 1.15; }
+.screen main { flex-grow: 1; padding: 0 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.screen footer { padding: 0.75rem 1rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+.quiet { color: var(--quiet); font-weight: var(--weight-quiet); }
+
+.topbar { padding: 0.5rem 0.75rem 0; display: flex; justify-content: space-between; align-items: center; }
+.icon-button {
+  min-width: 3.25rem; min-height: 3.25rem; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; color: var(--text); text-decoration: none; cursor: pointer;
+}
+
+.main-action {
+  width: 100%; min-height: var(--tap-main); border: none; border-radius: var(--radius-card);
+  background: var(--accent); color: var(--on-accent); font-weight: var(--weight-bold);
+  display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
+}
+.second-action {
+  width: 100%; min-height: var(--tap); border-radius: var(--radius-control); border: 2px solid var(--line);
+  background: transparent; display: flex; align-items: center; gap: 0.6rem; padding: 0 1.25rem; cursor: pointer;
+}
+.choice {
+  min-height: var(--tap); border-radius: var(--radius-control); border: 2px solid var(--line);
+  background: transparent; padding: 0 1.25rem; text-align: left; cursor: pointer;
+}
+.choice[aria-pressed='true'] { border: 3px solid var(--accent); color: var(--accent); }
+
+.row { min-height: 4rem; padding: 0.25rem 0.75rem; display: flex; align-items: center; gap: 1rem; }
+.row.done { color: var(--quiet); font-weight: var(--weight-quiet); }
+.current {
+  min-height: 4.75rem; padding: 0.5rem 1rem; border-radius: var(--radius-card); background: var(--surface);
+  border: 3px solid var(--accent); display: flex; align-items: center; gap: 1rem; color: var(--text);
+  text-decoration: none; text-align: left; width: 100%; cursor: pointer;
+}
+
+.stepper { display: flex; align-items: center; gap: 0.75rem; }
+.stepper button {
+  width: 4rem; height: 4rem; border-radius: 1rem; border: none; background: var(--control);
+  font-size: var(--size-number); line-height: 1; cursor: pointer;
+}
+.stepper output { flex-grow: 1; text-align: center; font-size: var(--size-number); font-variant-numeric: tabular-nums; }
+.stepper.small { padding: 0 2rem; }
+.stepper.small button { width: 3rem; height: 3rem; font-size: var(--size-normal); }
+.stepper.small output { font-size: var(--size-normal); color: var(--quiet); font-weight: var(--weight-quiet); }
+
+.rest-bar {
+  min-height: var(--tap); border-radius: var(--radius-control); background: var(--surface);
+  display: flex; align-items: center; gap: 1rem; padding: 0 1rem;
+}
+.rest-bar .track { flex-grow: 1; height: 10px; border-radius: 5px; background: var(--control); overflow: hidden; }
+.rest-bar .fill { height: 10px; background: var(--text); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tabs a { min-height: 3.75rem; display: flex; align-items: center; justify-content: center; color: var(--quiet); font-weight: var(--weight-quiet); text-decoration: none; }
+.tabs a[aria-current='page'] { color: var(--text); }
