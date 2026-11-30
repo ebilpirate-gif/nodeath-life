@@ -78,17 +78,23 @@ export default function LogSet() {
         <span className="quiet">{view.name}</span>
       </header>
       <main style={{ gap: '0.75rem' }}>
-        <Stepper label={plateLoaded ? 'weight each side' : 'weight'} value={value} onChange={setValue} step={stepInUnit}
-          format={(v) => (m.bodyweight ? (v === 0 ? 'Bodyweight' : `BW + ${v} ${m.unit}`) : `${v} ${m.unit}`)} />
-        {plateLoaded && (
-          <span className="quiet" style={{ textAlign: 'center' }}>
-            each side · {+fromKg(totalKg, m.unit).toFixed(1)} {m.unit} total{m.startKg === null ? ' (sled unknown)' : ''}
-          </span>
-        )}
-        <Stepper label="reps" value={reps} onChange={setReps} step={1} format={(v) => `${v} reps`} />
-        {isLast && view.needsPartials && (
-          <Stepper label="half reps" value={partials} onChange={setPartials} step={1} small format={(v) => `+ ${v} half reps`} />
-        )}
+        <div className="panel">
+          <span className="label">{plateLoaded ? 'Weight each side' : m.bodyweight ? 'Added weight' : 'Weight'}</span>
+          <Stepper label={plateLoaded ? 'weight each side' : 'weight'} value={value} onChange={setValue} step={stepInUnit}
+            format={(v) => (m.bodyweight ? (v === 0 ? 'Bodyweight' : `BW + ${v} ${m.unit}`) : `${v} ${m.unit}`)} />
+          {plateLoaded && (
+            <span className="label" style={{ textAlign: 'center' }}>
+              {+fromKg(totalKg, m.unit).toFixed(1)} {m.unit} total{m.startKg === null ? ' · sled weight unknown' : ''}
+            </span>
+          )}
+        </div>
+        <div className="panel">
+          <span className="label">Reps</span>
+          <Stepper label="reps" value={reps} onChange={setReps} step={1} format={(v) => `${v}`} />
+          {isLast && view.needsPartials && (
+            <Stepper label="half reps" value={partials} onChange={setPartials} step={1} small format={(v) => `+ ${v} half reps`} />
+          )}
+        </div>
         {isLast && (
           <div role="group" aria-label="Reps left in the tank" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.5rem' }}>
             {EFFORT.map((e) => (

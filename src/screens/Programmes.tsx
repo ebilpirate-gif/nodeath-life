@@ -6,7 +6,7 @@ import { importNippardRows } from '../lib/importNippard'
 import { getAll, newId, put, type StoredProgramme } from '../lib/store'
 import type { ImportIssue } from '../lib/types'
 import { useApp } from '../lib/useApp'
-import { Tabs } from './parts'
+import { Chevron, Tabs } from './parts'
 
 const weeksIn = (p: StoredProgramme['programme']) => p.blocks.reduce((n, b) => n + b.weeks.length, 0)
 
@@ -51,34 +51,48 @@ export default function Programmes() {
   }
 
   const onShelf = LIBRARY.filter((l) => !mine.some((m) => m.id === l.id))
-  const heading = { margin: '1rem 0 0.25rem 0.75rem', fontSize: 'var(--size-normal)' }
 
   return (
     <div className="screen">
       <header><h1>Programmes</h1></header>
-      <main style={{ gap: '0.25rem' }}>
-        {mine.length > 0 && <h2 className="quiet" style={{ ...heading, marginTop: 0 }}>Yours</h2>}
-        {mine.map((p) =>
-          app.enrolment?.programmeId === p.id ? (
-            <div key={p.id} className="current" style={{ cursor: 'default' }}>
-              <span style={{ flexGrow: 1 }}>{p.programme.name}</span>
-              <span className="quiet">{app.today ? `Week ${app.today.weekNumber} of ${weeksIn(p.programme)}` : ''}</span>
-            </div>
-          ) : (
-            <Link key={p.id} to={`/programme/${p.id}`} className="row" style={{ color: 'var(--text)', textDecoration: 'none' }}>
-              <span style={{ flexGrow: 1 }}>{p.programme.name}</span>
-              <span className="quiet">{weeksIn(p.programme)} weeks</span>
-            </Link>
-          ),
+      <main>
+        {mine.length > 0 && <h2 className="section-title">Yours</h2>}
+        {mine.length > 0 && (
+          <div className="group">
+            {mine.map((p) => {
+              const active = app.enrolment?.programmeId === p.id
+              const weeks = weeksIn(p.programme)
+              return active ? (
+                <div key={p.id} className="item now" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', padding: '1rem' }}>
+                  <span>{p.programme.name}</span>
+                  <span className="quiet">{app.today ? `Week ${app.today.weekNumber} of ${weeks}` : ''}</span>
+                  {app.today && <div className="progress-track"><div className="progress-fill" style={{ width: `${(app.today.weekNumber / weeks) * 100}%` }} /></div>}
+                </div>
+              ) : (
+                <Link key={p.id} to={`/programme/${p.id}`} className="item">
+                  <span className="grow">{p.programme.name}</span>
+                  <span className="side">{weeks} weeks</span>
+                  <Chevron />
+                </Link>
+              )
+            })}
+          </div>
         )}
 
-        {onShelf.length > 0 && <h2 className="quiet" style={heading}>Library</h2>}
-        {onShelf.map((l) => (
-          <Link key={l.id} to={`/programme/${l.id}`} className="row" style={{ color: 'var(--text)', textDecoration: 'none' }}>
-            <span style={{ flexGrow: 1 }}>{l.programme.name}</span>
-            <span className="quiet">{l.daysPerWeek} days</span>
-          </Link>
-        ))}
+        {onShelf.length > 0 && <h2 className="section-title">Library</h2>}
+        {onShelf.length > 0 && (
+          <div className="group">
+            {onShelf.map((l) => (
+              <Link key={l.id} to={`/programme/${l.id}`} className="item">
+                <span className="grow">
+                  <span>{l.programme.name}</span>
+                  <span className="quiet">{l.daysPerWeek} days a week · {l.level.toLowerCase()}</span>
+                </span>
+                <Chevron />
+              </Link>
+            ))}
+          </div>
+        )}
 
         {issues && (
           <p className="quiet" role="status">

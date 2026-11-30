@@ -4,7 +4,7 @@ import { useApp } from '../lib/useApp'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { syncWords, useAccount } from '../lib/useAccount'
-import { Tabs } from './parts'
+import { Chevron, Tabs } from './parts'
 
 export default function History() {
   const app = useApp()
@@ -18,18 +18,26 @@ export default function History() {
     <div className="screen">
       <header><h1>Progress</h1></header>
       <main>
-        <Link to="/body" className="row" style={{ color: 'var(--text)', textDecoration: 'none', background: 'var(--surface-low)', borderRadius: 'var(--radius-control)', marginBottom: '0.75rem' }}>
-          <span style={{ flexGrow: 1 }}>Body</span>
-          <span className="quiet">{app.settings.body && Object.values(app.settings.body).some(Boolean) ? 'On' : 'Off'}</span>
-        </Link>
-        <h2 className="quiet" style={{ margin: '0 0 0.25rem 0.75rem', fontSize: 'var(--size-normal)' }}>Sessions</h2>
-        {sessions.length === 0 && <span className="quiet">Finished sessions appear here.</span>}
-        {sessions.map((s) => (
-          <div key={s.id} className="row">
-            <span style={{ flexGrow: 1 }}>{app.days[s.dayIndex]?.day.name ?? 'Session'}</span>
-            <span className="quiet">{new Date(s.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+        <div className="group">
+          <Link to="/body" className="item">
+            <span className="grow">Body</span>
+            <span className="side">{app.settings.body && Object.values(app.settings.body).some(Boolean) ? 'On' : 'Off'}</span>
+            <Chevron />
+          </Link>
+        </div>
+        <h2 className="section-title">Sessions</h2>
+        {sessions.length === 0 ? (
+          <span className="quiet" style={{ padding: '0 0.5rem' }}>Finished sessions appear here.</span>
+        ) : (
+          <div className="group">
+            {sessions.map((s) => (
+              <div key={s.id} className="item">
+                <span className="grow">{app.days[s.dayIndex]?.day.name ?? 'Session'}</span>
+                <span className="side">{new Date(s.startedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </main>
       <footer>
         {account.email ? (

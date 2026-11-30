@@ -1,15 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+const icon = (d: string) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
 export function Tabs({ current }: { current: 'today' | 'programmes' | 'progress' }) {
   return (
     <nav className="tabs" aria-label="Main">
-      <Link to="/" aria-current={current === 'today' ? 'page' : undefined}>Today</Link>
-      <Link to="/programmes" aria-current={current === 'programmes' ? 'page' : undefined}>Programme</Link>
-      <Link to="/progress" aria-current={current === 'progress' ? 'page' : undefined}>Progress</Link>
+      <Link to="/" aria-current={current === 'today' ? 'page' : undefined}>
+        {icon('M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12')}<span>Today</span>
+      </Link>
+      <Link to="/programmes" aria-current={current === 'programmes' ? 'page' : undefined}>
+        {icon('M4 5h16M4 12h16M4 19h10')}<span>Programme</span>
+      </Link>
+      <Link to="/progress" aria-current={current === 'progress' ? 'page' : undefined}>
+        {icon('M4 19l5-6 4 3 7-9')}<span>Progress</span>
+      </Link>
     </nav>
   )
 }
+
+export const Chevron = () => (
+  <svg className="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+)
 
 export function Back({ to, label = 'Back' }: { to: string; label?: string }) {
   return (

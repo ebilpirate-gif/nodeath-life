@@ -48,65 +48,63 @@ export default function Exercise() {
       </div>
       <header style={{ paddingTop: '0.5rem' }}>
         <h1>{view.name}</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span className="quiet" style={{ flexGrow: 1 }}>
-            {slot.repsLow === slot.repsHigh ? slot.repsLow : `${slot.repsLow}–${slot.repsHigh}`} reps
-          </span>
-          {slot.notes && (
-            <details>
-              <summary className="second-action" style={{ width: 'auto', listStyle: 'none' }}>How to</summary>
-              <p className="quiet" style={{ margin: '0.75rem 0 0' }}>{slot.notes}</p>
-            </details>
-          )}
+        <div className="eyebrow">
+          <span className="pill" style={{ cursor: 'default' }}>{slot.repsLow === slot.repsHigh ? slot.repsLow : `${slot.repsLow}–${slot.repsHigh}`} reps</span>
+          {slot.technique && <span className="pill" style={{ cursor: 'default' }}>Last set: {slot.technique.toLowerCase()}</span>}
         </div>
-      </header>
-      <main>
-        {view.warmupKg.length > 0 && (
-          <button type="button" className="row done" onClick={() => setWarmupsDone(!warmupsDone)}
-            style={{ border: 'none', background: 'var(--surface-low)', borderRadius: 'var(--radius-control)', textAlign: 'left' }}>
-            <span style={{ flexGrow: 1 }}>Warm-up · {view.warmupKg.map((k) => show(k, machine)).join(', ')}</span>
-            {warmupsDone && <Tick />}
-          </button>
+        {slot.notes && (
+          <details className="panel" style={{ padding: '0.75rem 1rem' }}>
+            <summary style={{ cursor: 'pointer' }}>How to</summary>
+            <p className="quiet" style={{ margin: '0.5rem 0 0' }}>{slot.notes}</p>
+          </details>
         )}
-        {Array.from({ length: slot.workingSets }, (_, i) => i + 1).map((n) => {
-          const done = view.done.find((s) => s.setNumber === n)
-          const last = view.last.find((s) => s.setNumber === n)
-          if (done) {
-            const beat = last ? beatText(done, last) : null
+      </header>
+      <main style={{ gap: '0.75rem' }}>
+        {view.warmupKg.length > 0 && (
+          <div className="group">
+            <button type="button" className={`item${warmupsDone ? ' done' : ''}`} onClick={() => setWarmupsDone(!warmupsDone)}>
+              <span className="grow">
+                <span className="quiet">Warm-up</span>
+                <span>{view.warmupKg.map((k) => show(k, machine)).join('  ·  ')}</span>
+              </span>
+              {warmupsDone ? <Tick /> : <span className="side">Tap when done</span>}
+            </button>
+          </div>
+        )}
+        <div className="group">
+          {Array.from({ length: slot.workingSets }, (_, i) => i + 1).map((n) => {
+            const done = view.done.find((s) => s.setNumber === n)
+            const last = view.last.find((s) => s.setNumber === n)
+            const lastLine = last ? `Last time ${show(last.loadKg, machine).replace(/ (kg|lb)$/, '')} × ${last.reps}` : null
+            if (done) {
+              const beat = last ? beatText(done, last) : null
+              return (
+                <Link key={n} to={`/log/${slotIndex}/${n}`} className="item done">
+                  <span className="side" style={{ width: '1.25rem' }}>{n}</span>
+                  <span className="grow">
+                    <span>{show(done.loadKg, machine)} × {done.reps}{done.partialReps ? ` + ${done.partialReps}` : ''}</span>
+                    {beat && <span style={{ color: 'var(--text)' }}>{beat}</span>}
+                  </span>
+                  <Tick />
+                </Link>
+              )
+            }
+            const kg = view.plannedKg(n)
+            const planned = kg === null ? 'Enter weight' : `${show(kg, machine)} × ${view.plannedReps(n)}`
+            const isNow = n === nextSet
             return (
-              <Link key={n} to={`/log/${slotIndex}/${n}`} className="row done" style={{ textDecoration: 'none' }}>
-                <span style={{ width: '1.25rem' }}>{n}</span>
-                <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                  <span>{show(done.loadKg, machine)} × {done.reps}{done.partialReps ? ` + ${done.partialReps}` : ''}</span>
-                  {beat && <span style={{ color: 'var(--text)' }}>{beat}</span>}
-                </span>
-                <Tick />
-              </Link>
-            )
-          }
-          const planned = `${show(view.plannedKg(n), machine)} × ${view.plannedReps(n)}`
-          const lastLine = last ? `Last time ${show(last.loadKg, machine).replace(/ (kg|lb)$/, '')} × ${last.reps}` : null
-          if (n === nextSet) {
-            return (
-              <Link key={n} className="current" to={`/log/${slotIndex}/${n}`}>
-                <span style={{ width: '1.25rem', color: 'var(--accent)' }}>{n}</span>
-                <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span style={{ fontSize: 'var(--size-title)' }}>{planned}</span>
+              <Link key={n} to={`/log/${slotIndex}/${n}`} className={isNow ? 'item now' : 'item'} style={isNow ? { minHeight: '5.5rem' } : undefined}>
+                <span className="side" style={{ width: '1.25rem', color: isNow ? 'var(--accent)' : undefined }}>{n}</span>
+                <span className="grow">
+                  <span style={isNow ? { fontSize: 'var(--size-title)' } : undefined}>
+                    {planned}{!isNow && view.isLastSet(n) && view.needsPartials ? ' + half reps' : ''}
+                  </span>
                   {lastLine && <span className="quiet">{lastLine}</span>}
                 </span>
               </Link>
             )
-          }
-          return (
-            <Link key={n} to={`/log/${slotIndex}/${n}`} className="row" style={{ color: 'var(--text)', textDecoration: 'none' }}>
-              <span style={{ width: '1.25rem' }}>{n}</span>
-              <span style={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-                <span>{planned}{view.isLastSet(n) && view.needsPartials ? ' + half reps' : ''}</span>
-                {lastLine && <span className="quiet">{lastLine}</span>}
-              </span>
-            </Link>
-          )
-        })}
+          })}
+        </div>
       </main>
       <footer>
         {!finished && <RestBar since={lastLogged?.loggedAt ?? null} seconds={view.restSeconds} />}

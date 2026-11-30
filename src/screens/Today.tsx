@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { exerciseFor } from '../lib/plan'
 import { setsForSession, type SetLog } from '../lib/store'
+import { useAccount } from '../lib/useAccount'
 import { useApp } from '../lib/useApp'
 import { Tabs } from './parts'
-import { useAccount } from '../lib/useAccount'
 
 export default function Today() {
   const app = useApp()
@@ -35,47 +35,41 @@ export default function Today() {
   }
 
   const { today, enrolment, gym } = app
-  const swaps = enrolment.swaps
-  const doneCount = (exercise: string, sets: number) =>
-    Math.min(sets, new Set(setsFor(exercise).map((s) => s.setNumber)).size)
   const setsFor = (exercise: string) => sets.filter((s) => s.exercise === exercise && s.kind === 'working')
+  const doneCount = (exercise: string, n: number) => Math.min(n, new Set(setsFor(exercise).map((s) => s.setNumber)).size)
   const slots = today.day.slots
-  const nextIndex = slots.findIndex((s) => doneCount(exerciseFor(s, swaps), s.workingSets) < s.workingSets)
+  const nextIndex = slots.findIndex((s) => doneCount(exerciseFor(s, enrolment.swaps), s.workingSets) < s.workingSets)
   const allDone = nextIndex === -1
+  const finishedCount = slots.filter((s) => doneCount(exerciseFor(s, enrolment.swaps), s.workingSets) >= s.workingSets).length
 
   return (
     <div className="screen">
       <header>
-        <span className="quiet">
-          Week {today.weekNumber}
-          {today.weekKind === 'intro' ? ' · easy week' : ''} · {gym ? gym.name : 'no gym'} ·{' '}
-          <Link to="/gym/new" style={{ color: 'var(--quiet)' }}>change</Link>
-        </span>
+        <div className="eyebrow">
+          <span>Week {today.weekNumber}{today.weekKind !== 'normal' ? ' · easy week' : ''}</span>
+          <Link to="/gym/new" className="pill">{gym ? gym.name : 'Choose gym'}</Link>
+          {!account.email && <Link to="/signin" className="pill"><span className="dot" />Not backed up</Link>}
+        </div>
         <h1>{today.day.name}</h1>
-        {!account.email && (
-          <Link to="/signin" className="quiet" style={{ color: 'var(--quiet)' }}>Not backed up · sign in</Link>
-        )}
+        <div className="progress-track" role="img" aria-label={`${finishedCount} of ${slots.length} exercises done`}>
+          <div className="progress-fill" style={{ width: `${(finishedCount / slots.length) * 100}%` }} />
+        </div>
       </header>
       <main>
-        {slots.map((slot, i) => {
-          const name = exerciseFor(slot, swaps)
-          const done = doneCount(name, slot.workingSets)
-          const finished = done >= slot.workingSets
-          if (i === nextIndex) {
+        <div className="group">
+          {slots.map((slot, i) => {
+            const name = exerciseFor(slot, enrolment.swaps)
+            const done = doneCount(name, slot.workingSets)
+            const finished = done >= slot.workingSets
+            const cls = i === nextIndex ? 'item now' : finished ? 'item done' : 'item'
             return (
-              <Link key={slot.position} className="current" to={`/exercise/${i}`}>
-                <span style={{ flexGrow: 1 }}>{name}</span>
-                <span style={{ color: 'var(--accent)' }}>{done}/{slot.workingSets}</span>
+              <Link key={slot.position} to={`/exercise/${i}`} className={cls}>
+                <span className="grow">{name}</span>
+                {finished ? <Tick /> : <span className="side" style={i === nextIndex ? { color: 'var(--accent)' } : undefined}>{done}/{slot.workingSets}</span>}
               </Link>
             )
-          }
-          return (
-            <Link key={slot.position} to={`/exercise/${i}`} className={`row${finished ? ' done' : ''}`} style={{ color: finished ? 'var(--quiet)' : 'var(--text)', textDecoration: 'none' }}>
-              <span style={{ flexGrow: 1 }}>{name}</span>
-              {finished && <Tick />}
-            </Link>
-          )
-        })}
+          })}
+        </div>
       </main>
       <footer>
         {!gym ? (
