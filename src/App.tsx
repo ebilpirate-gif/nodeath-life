@@ -8,6 +8,7 @@ import Programmes from './screens/Programmes'
 import Today from './screens/Today'
 import Twinge from './screens/Twinge'
 import SignIn from './screens/SignIn'
+import ProgrammeDetail from './screens/ProgrammeDetail'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/gym/new" element={<NewGym />} />
         <Route path="/history" element={<History />} />
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/programme/:id" element={<ProgrammeDetail />} />
       </Routes>
     </HashRouter>
   )
