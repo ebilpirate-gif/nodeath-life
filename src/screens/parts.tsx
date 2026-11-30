@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-export function Tabs({ current }: { current: 'today' | 'programmes' | 'history' }) {
+export function Tabs({ current }: { current: 'today' | 'programmes' | 'progress' }) {
   return (
     <nav className="tabs" aria-label="Main">
       <Link to="/" aria-current={current === 'today' ? 'page' : undefined}>Today</Link>
       <Link to="/programmes" aria-current={current === 'programmes' ? 'page' : undefined}>Programme</Link>
-      <Link to="/history" aria-current={current === 'history' ? 'page' : undefined}>History</Link>
+      <Link to="/progress" aria-current={current === 'progress' ? 'page' : undefined}>Progress</Link>
     </nav>
   )
 }

@@ -21,6 +21,7 @@ export default function App() {
         <Route path="/finish" element={<Finish />} />
         <Route path="/programmes" element={<Programmes />} />
         <Route path="/gym/new" element={<NewGym />} />
+        <Route path="/progress" element={<History />} />
         <Route path="/history" element={<History />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/programme/:id" element={<ProgrammeDetail />} />

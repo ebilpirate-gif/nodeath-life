@@ -16,7 +16,7 @@ export default function History() {
 
   return (
     <div className="screen">
-      <header><h1>History</h1></header>
+      <header><h1>Progress</h1></header>
       <main>
         {sessions.length === 0 && <span className="quiet">Finished sessions appear here.</span>}
         {sessions.map((s) => (
@@ -36,7 +36,7 @@ export default function History() {
           <Link to="/signin" className="second-action" style={{ justifyContent: 'center', color: 'var(--text)', textDecoration: 'none' }}>Sign in to back up</Link>
         )}
       </footer>
-      <Tabs current="history" />
+      <Tabs current="progress" />
     </div>
   )
 }
