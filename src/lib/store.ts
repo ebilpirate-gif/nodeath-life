@@ -46,7 +46,25 @@ export interface SetLog {
   loggedAt: string
 }
 export interface Twinge { id: string; sessionId: string; exercise: string; joint: Joint; side: Side; loggedAt: string }
-export interface Settings { id: 'me'; unit: Unit; currentGymId: string | null; effortStyle: 'words' | 'rpe' }
+export interface BodySettings { weight: boolean; skinfolds: boolean; tape: boolean; ratios: boolean; hideScale: boolean }
+export interface Settings {
+  id: 'me'
+  unit: Unit
+  currentGymId: string | null
+  effortStyle: 'words' | 'rpe'
+  body?: BodySettings
+  sex?: 'male' | 'female'
+  birthYear?: number
+  tapeUnit?: 'cm' | 'in'
+}
+export interface BodyEntry {
+  id: string
+  date: string // YYYY-MM-DD, local
+  weightKg?: number
+  skinfoldsMm?: Record<string, number>
+  tape?: Record<string, number> // in the tape unit chosen at the time
+  tapeUnit?: 'cm' | 'in'
+}
 
 type Stores = {
   programmes: StoredProgramme
@@ -59,16 +77,17 @@ type Stores = {
   settings: Settings
   outbox: OutboxItem
   meta: Meta
+  body: BodyEntry
 }
 
-export type SyncedStore = 'programmes' | 'enrolments' | 'gyms' | 'machines' | 'sessions' | 'sets' | 'twinges' | 'settings'
-export const SYNCED: SyncedStore[] = ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'sets', 'twinges', 'settings']
+export type SyncedStore = 'programmes' | 'enrolments' | 'gyms' | 'machines' | 'sessions' | 'sets' | 'twinges' | 'settings' | 'body'
+export const SYNCED: SyncedStore[] = ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'sets', 'twinges', 'settings', 'body']
 export interface OutboxItem { id: string; store: SyncedStore; recordId: string; deleted: boolean; at: string }
 export interface Meta { id: string; value: string }
 
 let dbPromise: Promise<IDBPDatabase> | null = null
 export function db() {
-  dbPromise ??= openDB('nodeath', 2, {
+  dbPromise ??= openDB('nodeath', 3, {
     upgrade(d, oldVersion) {
       if (oldVersion < 1) {
         for (const name of ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'twinges', 'settings']) {
@@ -82,6 +101,7 @@ export function db() {
         d.createObjectStore('outbox', { keyPath: 'id' })
         d.createObjectStore('meta', { keyPath: 'id' })
       }
+      if (oldVersion < 3) d.createObjectStore('body', { keyPath: 'id' })
     },
   })
   return dbPromise

@@ -18,6 +18,11 @@ export default function History() {
     <div className="screen">
       <header><h1>Progress</h1></header>
       <main>
+        <Link to="/body" className="row" style={{ color: 'var(--text)', textDecoration: 'none', background: 'var(--surface-low)', borderRadius: 'var(--radius-control)', marginBottom: '0.75rem' }}>
+          <span style={{ flexGrow: 1 }}>Body</span>
+          <span className="quiet">{app.settings.body && Object.values(app.settings.body).some(Boolean) ? 'On' : 'Off'}</span>
+        </Link>
+        <h2 className="quiet" style={{ margin: '0 0 0.25rem 0.75rem', fontSize: 'var(--size-normal)' }}>Sessions</h2>
         {sessions.length === 0 && <span className="quiet">Finished sessions appear here.</span>}
         {sessions.map((s) => (
           <div key={s.id} className="row">
