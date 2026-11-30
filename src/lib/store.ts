@@ -1,0 +1,101 @@
+// On-phone storage (IndexedDB). Everything saves here first, so the app works with no signal.
+// The sync layer (later) copies these records to the server.
+
+import { openDB, type IDBPDatabase } from 'idb'
+import type { Joint, Programme, RepsLeft, Side, Unit } from './types'
+import type { Loading, Plate } from './load'
+
+export interface StoredProgramme { id: string; programme: Programme; importedAt: string }
+export interface Enrolment {
+  id: string
+  programmeId: string
+  startedOn: string
+  dayIndex: number // position in the flattened list of training days
+  weakPoint: string | null
+  swaps: Record<string, string> // programme exercise -> exercise actually done
+}
+export interface Gym { id: string; name: string; city: string; template: 'hotel' | 'home' | 'full' | 'chain'; unit: Unit; kit: string[] }
+export interface GymMachine {
+  id: string
+  gymId: string
+  exercise: string
+  label: string
+  unit: Unit
+  loading: Loading
+  startKg: number | null
+  plates?: Plate[]
+  stackStep?: number
+  maxWeight?: number
+  dumbbellStep?: number
+}
+export interface Session { id: string; enrolmentId: string; dayIndex: number; gymId: string; startedAt: string; finishedAt: string | null }
+export interface SetLog {
+  id: string
+  sessionId: string
+  exercise: string
+  machineId: string
+  setNumber: number
+  kind: 'warmup' | 'working'
+  side: Side
+  loadKg: number
+  entered: { unit: Unit; perSide?: number; total?: number }
+  reps: number
+  partialReps: number | null
+  repsLeft: RepsLeft | null
+  loggedAt: string
+}
+export interface Twinge { id: string; sessionId: string; exercise: string; joint: Joint; side: Side; loggedAt: string }
+export interface Settings { id: 'me'; unit: Unit; currentGymId: string | null; effortStyle: 'words' | 'rpe' }
+
+type Stores = {
+  programmes: StoredProgramme
+  enrolments: Enrolment
+  gyms: Gym
+  machines: GymMachine
+  sessions: Session
+  sets: SetLog
+  twinges: Twinge
+  settings: Settings
+}
+
+let dbPromise: Promise<IDBPDatabase> | null = null
+export function db() {
+  dbPromise ??= openDB('nodeath', 1, {
+    upgrade(d) {
+      for (const name of ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'twinges', 'settings']) {
+        d.createObjectStore(name, { keyPath: 'id' })
+      }
+      const sets = d.createObjectStore('sets', { keyPath: 'id' })
+      sets.createIndex('bySession', 'sessionId')
+      sets.createIndex('byMachine', 'machineId')
+    },
+  })
+  return dbPromise
+}
+
+export const newId = () => crypto.randomUUID()
+
+export async function getAll<K extends keyof Stores>(store: K): Promise<Stores[K][]> {
+  return (await db()).getAll(store)
+}
+export async function get<K extends keyof Stores>(store: K, id: string): Promise<Stores[K] | undefined> {
+  return (await db()).get(store, id)
+}
+export async function put<K extends keyof Stores>(store: K, value: Stores[K]) {
+  await (await db()).put(store, value)
+  window.dispatchEvent(new Event('nodeath:changed'))
+}
+export async function remove<K extends keyof Stores>(store: K, id: string) {
+  await (await db()).delete(store, id)
+  window.dispatchEvent(new Event('nodeath:changed'))
+}
+export async function setsForSession(sessionId: string): Promise<SetLog[]> {
+  return (await db()).getAllFromIndex('sets', 'bySession', sessionId)
+}
+export async function setsForMachine(machineId: string): Promise<SetLog[]> {
+  return (await db()).getAllFromIndex('sets', 'byMachine', machineId)
+}
+
+export async function settings(): Promise<Settings> {
+  return (await get('settings', 'me')) ?? { id: 'me', unit: 'kg', currentGymId: null, effortStyle: 'words' }
+}
