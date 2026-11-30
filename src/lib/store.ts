@@ -57,18 +57,31 @@ type Stores = {
   sets: SetLog
   twinges: Twinge
   settings: Settings
+  outbox: OutboxItem
+  meta: Meta
 }
+
+export type SyncedStore = 'programmes' | 'enrolments' | 'gyms' | 'machines' | 'sessions' | 'sets' | 'twinges' | 'settings'
+export const SYNCED: SyncedStore[] = ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'sets', 'twinges', 'settings']
+export interface OutboxItem { id: string; store: SyncedStore; recordId: string; deleted: boolean; at: string }
+export interface Meta { id: string; value: string }
 
 let dbPromise: Promise<IDBPDatabase> | null = null
 export function db() {
-  dbPromise ??= openDB('nodeath', 1, {
-    upgrade(d) {
-      for (const name of ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'twinges', 'settings']) {
-        d.createObjectStore(name, { keyPath: 'id' })
+  dbPromise ??= openDB('nodeath', 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        for (const name of ['programmes', 'enrolments', 'gyms', 'machines', 'sessions', 'twinges', 'settings']) {
+          d.createObjectStore(name, { keyPath: 'id' })
+        }
+        const sets = d.createObjectStore('sets', { keyPath: 'id' })
+        sets.createIndex('bySession', 'sessionId')
+        sets.createIndex('byMachine', 'machineId')
       }
-      const sets = d.createObjectStore('sets', { keyPath: 'id' })
-      sets.createIndex('bySession', 'sessionId')
-      sets.createIndex('byMachine', 'machineId')
+      if (oldVersion < 2) {
+        d.createObjectStore('outbox', { keyPath: 'id' })
+        d.createObjectStore('meta', { keyPath: 'id' })
+      }
     },
   })
   return dbPromise
@@ -82,12 +95,21 @@ export async function getAll<K extends keyof Stores>(store: K): Promise<Stores[K
 export async function get<K extends keyof Stores>(store: K, id: string): Promise<Stores[K] | undefined> {
   return (await db()).get(store, id)
 }
-export async function put<K extends keyof Stores>(store: K, value: Stores[K]) {
+const enqueue = async (store: string, recordId: string, deleted: boolean) => {
+  if (!(SYNCED as string[]).includes(store)) return
+  const item: OutboxItem = { id: `${store}:${recordId}`, store: store as SyncedStore, recordId, deleted, at: new Date().toISOString() }
+  await (await db()).put('outbox', item)
+  window.dispatchEvent(new Event('nodeath:outbox'))
+}
+/** Save a record on the phone (and queue it for backup unless it came from the backup). */
+export async function put<K extends keyof Stores>(store: K, value: Stores[K], opts: { fromSync?: boolean } = {}) {
   await (await db()).put(store, value)
+  if (!opts.fromSync) await enqueue(store, (value as { id: string }).id, false)
   window.dispatchEvent(new Event('nodeath:changed'))
 }
-export async function remove<K extends keyof Stores>(store: K, id: string) {
+export async function remove<K extends keyof Stores>(store: K, id: string, opts: { fromSync?: boolean } = {}) {
   await (await db()).delete(store, id)
+  if (!opts.fromSync) await enqueue(store, id, true)
   window.dispatchEvent(new Event('nodeath:changed'))
 }
 export async function setsForSession(sessionId: string): Promise<SetLog[]> {

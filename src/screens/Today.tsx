@@ -4,9 +4,11 @@ import { exerciseFor } from '../lib/plan'
 import { setsForSession, type SetLog } from '../lib/store'
 import { useApp } from '../lib/useApp'
 import { Tabs } from './parts'
+import { useAccount } from '../lib/useAccount'
 
 export default function Today() {
   const app = useApp()
+  const account = useAccount()
   const [sets, setSets] = useState<SetLog[]>([])
 
   useEffect(() => {
@@ -50,6 +52,9 @@ export default function Today() {
           <Link to="/gym/new" style={{ color: 'var(--quiet)' }}>change</Link>
         </span>
         <h1>{today.day.name}</h1>
+        {!account.email && (
+          <Link to="/signin" className="quiet" style={{ color: 'var(--quiet)' }}>Not backed up · sign in</Link>
+        )}
       </header>
       <main>
         {slots.map((slot, i) => {

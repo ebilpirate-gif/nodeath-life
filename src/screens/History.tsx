@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { getAll, type Session } from '../lib/store'
 import { useApp } from '../lib/useApp'
+import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { syncWords, useAccount } from '../lib/useAccount'
 import { Tabs } from './parts'
 
 export default function History() {
   const app = useApp()
+  const account = useAccount()
   const [sessions, setSessions] = useState<Session[]>([])
   useEffect(() => {
     getAll('sessions').then((s) => setSessions(s.filter((x) => x.finishedAt).sort((a, b) => b.startedAt.localeCompare(a.startedAt))))
@@ -22,6 +26,16 @@ export default function History() {
           </div>
         ))}
       </main>
+      <footer>
+        {account.email ? (
+          <div className="row" style={{ padding: 0 }}>
+            <span className="quiet" style={{ flexGrow: 1 }}>{syncWords[account.sync]} · {account.email}</span>
+            <button type="button" className="icon-button" style={{ color: 'var(--quiet)' }} onClick={() => supabase.auth.signOut()}>Sign out</button>
+          </div>
+        ) : (
+          <Link to="/signin" className="second-action" style={{ justifyContent: 'center', color: 'var(--text)', textDecoration: 'none' }}>Sign in to back up</Link>
+        )}
+      </footer>
       <Tabs current="history" />
     </div>
   )
