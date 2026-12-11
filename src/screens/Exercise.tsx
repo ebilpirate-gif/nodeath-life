@@ -4,7 +4,7 @@ import { ensureSession, loadExercise, show, type ExerciseView } from '../lib/ses
 import { newId, put, type SetLog } from '../lib/store'
 import { useApp } from '../lib/useApp'
 import { Tick } from './Today'
-import { Back, RestBar } from './parts'
+import { Back, RestBar, Stamped } from './parts'
 
 export default function Exercise() {
   const { slot: slotParam } = useParams()
@@ -96,8 +96,8 @@ export default function Exercise() {
               <Link key={n} to={`/log/${slotIndex}/${n}`} className={isNow ? 'item now' : 'item'} style={isNow ? { minHeight: '5.5rem' } : undefined}>
                 <span className="side" style={{ width: '1.25rem', color: isNow ? 'var(--accent)' : undefined }}>{n}</span>
                 <span className="grow">
-                  <span style={isNow ? { fontSize: 'var(--size-title)' } : undefined}>
-                    {planned}{!isNow && view.isLastSet(n) && view.needsPartials ? ' + half reps' : ''}
+                  <span className={isNow ? 'stamp' : undefined} style={isNow ? { fontSize: 'var(--size-title)' } : undefined}>
+                    {isNow ? <Stamped text={planned} /> : planned}{!isNow && view.isLastSet(n) && view.needsPartials ? ' + half reps' : ''}
                   </span>
                   {lastLine && <span className="quiet">{lastLine}</span>}
                 </span>

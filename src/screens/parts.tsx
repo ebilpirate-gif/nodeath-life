@@ -74,3 +74,18 @@ export function Stepper({ label, value, onChange, step, small, format }: {
     </div>
   )
 }
+
+/** Stamped text with the × drawn at normal width (the wide cut of the font breaks it). */
+export function Stamped({ text }: { text: string }) {
+  const parts = text.split('×')
+  return (
+    <>
+      {parts.map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span className="times">×</span>}
+          {p}
+        </span>
+      ))}
+    </>
+  )
+}

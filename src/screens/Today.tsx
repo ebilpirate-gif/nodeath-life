@@ -2,19 +2,33 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { exerciseFor } from '../lib/plan'
 import { setsForSession, type SetLog } from '../lib/store'
+import { loadExercise, show, type ExerciseView } from '../lib/session'
 import { useAccount } from '../lib/useAccount'
 import { useApp } from '../lib/useApp'
-import { Tabs } from './parts'
+import { Stamped, Tabs } from './parts'
 
 export default function Today() {
   const app = useApp()
   const account = useAccount()
   const [sets, setSets] = useState<SetLog[]>([])
+  const [next, setNext] = useState<ExerciseView | null>(null)
 
   useEffect(() => {
     if (app.session) setsForSession(app.session.id).then(setSets)
     else setSets([])
   }, [app.session])
+
+  const swaps = app.enrolment?.swaps ?? {}
+  const daySlots = app.today?.day.slots ?? []
+  const countDone = (exercise: string, n: number) =>
+    Math.min(n, new Set(sets.filter((s) => s.exercise === exercise && s.kind === 'working').map((s) => s.setNumber)).size)
+  const nextIdx = daySlots.findIndex((sl) => countDone(swaps[sl.exercise] ?? sl.exercise, sl.workingSets) < sl.workingSets)
+
+  useEffect(() => {
+    if (app.programme && app.today && app.enrolment && app.gym && nextIdx >= 0)
+      loadExercise(app.programme.programme, app.today, nextIdx, app.enrolment, app.gym, app.session).then(setNext)
+    else setNext(null)
+  }, [app.programme, app.today, app.enrolment, app.gym, app.session, nextIdx, sets])
 
   if (app.loading) return <div className="screen" />
 
@@ -56,16 +70,30 @@ export default function Today() {
         </div>
       </header>
       <main>
+        {next && nextIndex >= 0 && (
+          <Link to={`/exercise/${nextIndex}`} className="hero" aria-label={`Up next: ${next.name}`}>
+            <span className="quiet">Up next</span>
+            <span>{next.name}</span>
+            <span className="target stamp">
+              {next.plannedKg(next.done.length + 1) === null
+                ? `${next.slot.repsLow === next.slot.repsHigh ? next.slot.repsLow : `${next.slot.repsLow}–${next.slot.repsHigh}`} reps`
+                : <Stamped text={`${show(next.plannedKg(next.done.length + 1), next.machine)} × ${next.plannedReps(next.done.length + 1)}`} />}
+            </span>
+            <span className="pips" role="img" aria-label={`${next.done.length} of ${next.slot.workingSets} sets done`}>
+              {Array.from({ length: next.slot.workingSets }, (_, i) => <span key={i} className={`pip${i < next.done.length ? ' on' : ''}`} />)}
+            </span>
+          </Link>
+        )}
         <div className="group">
           {slots.map((slot, i) => {
+            if (i === nextIndex && next) return null
             const name = exerciseFor(slot, enrolment.swaps)
             const done = doneCount(name, slot.workingSets)
             const finished = done >= slot.workingSets
-            const cls = i === nextIndex ? 'item now' : finished ? 'item done' : 'item'
             return (
-              <Link key={slot.position} to={`/exercise/${i}`} className={cls}>
+              <Link key={slot.position} to={`/exercise/${i}`} className={finished ? 'item done' : 'item'}>
                 <span className="grow">{name}</span>
-                {finished ? <Tick /> : <span className="side" style={i === nextIndex ? { color: 'var(--accent)' } : undefined}>{done}/{slot.workingSets}</span>}
+                {finished ? <Tick /> : <span className="side">{slot.workingSets} sets</span>}
               </Link>
             )
           })}
